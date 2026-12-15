@@ -1,0 +1,183 @@
+-------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/krishna/Documents/MIDS/E2E/datasets/00_setup.log
+  log type:  text
+ opened on:  11 Nov 2026, 15:28:03
+
+. use "working_dataset_base.dta", clear
+
+. assert _N == 1262
+
+. gen female = (gender=="Female") if inlist(gender,"Female","Male")
+(2 missing values generated)
+
+. gen urban  = (locality=="Urban")
+
+. gen tamil  = (medium_of_instruction=="Tamil")
+
+. gen fund = 1 if funding=="Government"
+(827 missing values generated)
+
+. replace fund = 2 if funding=="Government-Aided"
+(437 real changes made)
+
+. replace fund = 3 if strpos(funding,"Private")>0
+(390 real changes made)
+
+. label define fundl 1 "Government" 2 "Aided" 3 "Private"
+
+. label values fund fundl
+
+. gen deg = 1 if strpos(degree,"(B.Com)")>0
+(800 missing values generated)
+
+. replace deg = 2 if strpos(degree,"(B.A)")>0
+(418 real changes made)
+
+. replace deg = 3 if strpos(degree,"(B.Sc)")>0
+(235 real changes made)
+
+. replace deg = 4 if strpos(degree,"(BBA)")>0
+(71 real changes made)
+
+. replace deg = 5 if strpos(degree,"(BCA)")>0
+(27 real changes made)
+
+. replace deg = 6 if strpos(degree,"(B.Lit)")>0
+(49 real changes made)
+
+. label define degl 1 "B.Com" 2 "B.A" 3 "B.Sc" 4 "BBA" 5 "BCA" 6 "B.Lit"
+
+. label values deg degl
+
+. gen comm = 1 if social_category=="MBC"
+(794 missing values generated)
+
+. replace comm = 2 if social_category=="BC"
+(398 real changes made)
+
+. replace comm = 3 if social_category=="SC"
+(321 real changes made)
+
+. replace comm = 4 if inlist(social_category,"Gen","ST","Prefer not to say")
+(75 real changes made)
+
+. label define comml 1 "MBC" 2 "BC" 3 "SC" 4 "Other"
+
+. label values comm comml
+
+. * outcomes
+
+. gen salaried = (current_work_status=="Salaried employee")
+
+. gen salm = salaried
+
+. replace salm = . if strpos(current_work_status,"Self-employed")>0
+(16 real changes made, 16 to missing)
+
+. gen injob = (nature_of_employment!="")
+
+. gen perm  = (nature_of_employment=="Permanent") if injob
+(841 missing values generated)
+
+. gen sat   = inlist(job_satisfaction,"Satisfied","Very Satisfied") if injob
+(841 missing values generated)
+
+. gen low   = (strpos(annual_income,"Less than")>0) if injob
+(841 missing values generated)
+
+. gen rel   = (job_relation!="Not related at all") if injob
+(841 missing values generated)
+
+. gen look  = (looking_for_another_job_no==0) if injob
+(841 missing values generated)
+
+. save "e2e_model.dta", replace
+(note: file e2e_model.dta not found)
+file e2e_model.dta saved
+
+. * checks
+
+. count if female==1      // expect 1025
+1/ invalid name
+r(198);
+
+. count if injob==1       // expect 421
+1/ invalid name
+r(198);
+
+. count if salm<.         // expect 1246
+./ invalid name
+r(198);
+
+. tab salaried female, col
+
++-------------------+
+| Key               |
+|-------------------|
+|     frequency     |
+| column percentage |
++-------------------+
+
+           |        female
+  salaried |         0          1 |     Total
+-----------+----------------------+----------
+         0 |       181        667 |       848 
+           |     77.02      65.07 |     67.30 
+-----------+----------------------+----------
+         1 |        54        358 |       412 
+           |     22.98      34.93 |     32.70 
+-----------+----------------------+----------
+     Total |       235      1,025 |     1,260 
+           |    100.00     100.00 |    100.00 
+
+
+. tab deg, m
+
+        deg |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      B.Com |        462       36.61       36.61
+        B.A |        418       33.12       69.73
+       B.Sc |        235       18.62       88.35
+        BBA |         71        5.63       93.98
+        BCA |         27        2.14       96.12
+      B.Lit |         49        3.88      100.00
+------------+-----------------------------------
+      Total |      1,262      100.00
+
+. tab comm, m
+
+       comm |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        MBC |        468       37.08       37.08
+         BC |        398       31.54       68.62
+         SC |        321       25.44       94.06
+      Other |         75        5.94      100.00
+------------+-----------------------------------
+      Total |      1,262      100.00
+
+. tab fund, m
+
+       fund |      Freq.     Percent        Cum.
+------------+-----------------------------------
+ Government |        435       34.47       34.47
+      Aided |        437       34.63       69.10
+    Private |        390       30.90      100.00
+------------+-----------------------------------
+      Total |      1,262      100.00
+
+. count if female==1
+  1,025
+
+. count if injob==1
+  421
+
+. count if salm<.
+  1,246
+
+. log close
+      name:  <unnamed>
+       log:  /Users/krishna/Documents/MIDS/E2E/datasets/00_setup.log
+  log type:  text
+ closed on:  11 Nov 2026, 15:30:01
+-------------------------------------------------------------------------------------------------------------------------------------------------
